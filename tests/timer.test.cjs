@@ -25,6 +25,10 @@ function checks(factory,assert){
   t.set(1);t.start();clock+=1500;assert(!t.pause()&&t.snapshot().phase==="finished","pause after deadline");
   t.start();t.clear();assert(t.snapshot().duration===0&&t.snapshot().phase==="idle"&&!t.start(),"clear running");
   t.set(60);t.start();clock+=1000;t.sync();clock-=500;assert(t.sync().seconds===59,"backward clock cannot increase remaining");
+  clock+=1000;assert(t.sync().remainingMs===58000,"backward clock rebases deadline");
+  clock+=58000;assert(t.sync().phase==="finished","backward adjustment still completes on time");
+  t.set(2);t.start();clock+=2000;assert(t.sync().phase==="finished","short duration reaches deadline");
+  t.set(3600);assert(t.snapshot().seconds===3600&&t.snapshot().ratio===1,"hour conversion");
 }
 let count=0;checks(factory,(ok,name)=>{assert.ok(ok,name);count++});
 assert.ok(html.includes('data:image/png;base64,'),"original cat is embedded");
